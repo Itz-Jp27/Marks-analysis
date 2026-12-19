@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | CIE Marks Analyzer</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-mark">CIE</div>
+            <div class="sidebar-title">
+                <h2>CIE Analyzer</h2>
+                <span>Student Portal</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-tab="overview" onclick="switchStudentTab('overview')">Overview</button>
+            <button class="nav-item" data-tab="attendance" onclick="switchStudentTab('attendance')">Attendance</button>
+            <button class="nav-item" data-tab="marks" onclick="switchStudentTab('marks')">IA Marks &amp; Assignments</button>
+            <a class="nav-item" href="../reports/report.html">Printable Report</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn btn-danger btn-sm" style="width: 100%;" onclick="CIEAuth.logout('../')">
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+                <h1 class="page-heading" id="studentPageTitle">Student Overview</h1>
+            </div>
+            <div class="topbar-right">
+                <button id="themeToggleBtn" class="btn btn-outline btn-sm" onclick="toggleTheme()">🌙 Dark Mode</button>
+                <a href="../reports/report.html" class="btn btn-accent btn-sm">View Report / Print</a>
+            </div>
+        </header>
+
+        <main class="content-body">
+            <!-- Student Profile Banner -->
+            <section class="profile-banner">
+                <div>
+                    <h2 id="stuProfileName" style="font-size: 1.25rem; margin-bottom: 0.2rem;">Student Name</h2>
+                    <p id="stuProfileMeta" style="font-size: 0.88rem; color: var(--text-secondary);">USN • Semester • Section</p>
+                </div>
+                <span class="badge badge-info">CIE Academic Record</span>
+            </section>
+
+            <!-- TAB 1: OVERVIEW (Main Clean Dashboard) -->
+            <section id="tab-overview" class="tab-section active">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Overall Average</div>
+                        <div class="kpi-value" id="stuOverallAvg">0%</div>
+                        <div class="kpi-sub">Weighted CIE Performance</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Total Marks</div>
+                        <div class="kpi-value" id="stuTotalMarks">0</div>
+                        <div class="kpi-sub" id="stuMaxMarks">Out of 0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Attendance Percentage</div>
+                        <div class="kpi-value" id="stuAttendance">0%</div>
+                        <div class="kpi-sub">Overall Average</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Assignment Average</div>
+                        <div class="kpi-value" id="stuAssignAvg">0%</div>
+                        <div class="kpi-sub">Across All Subjects</div>
+                    </div>
+                </div>
+
+                <div class="panel" id="weakSubjectsPanel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Subjects Needing Academic Focus (&lt; 50%)</h3>
+                    </div>
+                    <div id="weakSubjectsList" class="weak-grid"></div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Subject-Wise Performance (%)</h3>
+                        <div class="chart-wrap"><canvas id="stuSubjectBarChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Overall Academic Performance</h3>
+                        <div class="chart-wrap"><canvas id="stuOverallChart"></canvas></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: ATTENDANCE -->
+            <section id="tab-attendance" class="tab-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Subject-Wise Attendance Breakdown</h3>
+                        <span class="badge badge-info">Minimum Requirement: 75%</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Subject Code</th>
+                                    <th>Subject Name</th>
+                                    <th>Attendance (%)</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentAttendanceTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Attendance Overview (%)</h3>
+                    <div class="chart-wrap"><canvas id="stuAttendanceChart"></canvas></div>
+                </div>
+            </section>
+
+            <!-- TAB 3: IA MARKS & ASSIGNMENTS -->
+            <section id="tab-marks" class="tab-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">IA Marks (1, 2, 3) &amp; Assignment Scores</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>IA 1 (30)</th>
+                                    <th>IA 2 (30)</th>
+                                    <th>IA 3 (30)</th>
+                                    <th>Assignment (10)</th>
+                                    <th>Average (%)</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentMarksTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>IA 1 vs IA 2 vs IA 3 Comparison</h3>
+                        <div class="chart-wrap"><canvas id="stuIAComparisonChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Assignment Performance (%)</h3>
+                        <div class="chart-wrap"><canvas id="stuAssignmentChart"></canvas></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="../js/theme.js"></script>
+<script src="../js/demo-data.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/student.js"></script>
+</body>
+</html>

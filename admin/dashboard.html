@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | CIE Marks Analyzer</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-mark">CIE</div>
+            <div class="sidebar-title">
+                <h2>CIE Analyzer</h2>
+                <span>Admin Portal</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+            <button class="nav-item" data-tab="attendance" onclick="switchTab('attendance')">Attendance (Edit)</button>
+            <button class="nav-item" data-tab="marks" onclick="switchTab('marks')">IA Marks &amp; Assignments</button>
+            <button class="nav-item" data-tab="students" onclick="switchTab('students')">Student Management</button>
+            <button class="nav-item" data-tab="teachers" onclick="switchTab('teachers')">Teacher Management</button>
+            <button class="nav-item" data-tab="subjects" onclick="switchTab('subjects')">Subject Management</button>
+            <a class="nav-item" href="../reports/report.html">Performance Reports</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button id="resetDemoBtn" class="btn btn-outline btn-sm" style="width: 100%; margin-bottom: 0.6rem;" onclick="handleResetDemo()">
+                Reset Demo Data
+            </button>
+            <button class="btn btn-danger btn-sm" style="width: 100%;" onclick="CIEAuth.logout('../')">
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+                <h1 class="page-heading" id="adminPageTitle">Admin Overview</h1>
+            </div>
+            <div class="topbar-right">
+                <button id="themeToggleBtn" class="btn btn-outline btn-sm" onclick="toggleTheme()">🌙 Dark Mode</button>
+                <span class="user-pill" id="userBadge">Admin</span>
+            </div>
+        </header>
+
+        <main class="content-body">
+            <!-- 5 KPI Overview Cards -->
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Students</div>
+                    <div class="kpi-value" id="kpiStudents">0</div>
+                    <div class="kpi-sub">Enrolled in CIE</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Teachers</div>
+                    <div class="kpi-value" id="kpiTeachers">0</div>
+                    <div class="kpi-sub">Active Faculty</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Subjects</div>
+                    <div class="kpi-value" id="kpiSubjects">0</div>
+                    <div class="kpi-sub">Across Semesters</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Avg Student Performance</div>
+                    <div class="kpi-value" id="kpiAvgPerf">0%</div>
+                    <div class="kpi-sub">Weighted CIE Score</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Overall Attendance</div>
+                    <div class="kpi-value" id="kpiAttendance">0%</div>
+                    <div class="kpi-sub">Campus Average</div>
+                </div>
+            </section>
+
+            <!-- TAB 1: OVERVIEW -->
+            <section id="tab-overview" class="tab-section active">
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Subject-Wise Average Marks (%)</h3>
+                        <div class="chart-wrap"><canvas id="adminSubjectChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Student Attendance Distribution (%)</h3>
+                        <div class="chart-wrap"><canvas id="adminAttendanceChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Students Needing Academic Improvement (&lt; 50% in any subject)</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>USN</th>
+                                    <th>Student Name</th>
+                                    <th>Sem / Sec</th>
+                                    <th>Overall Avg</th>
+                                    <th>Subjects Needing Improvement</th>
+                                </tr>
+                            </thead>
+                            <tbody id="improvementTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: ATTENDANCE (EDITABLE BY ADMIN) -->
+            <section id="tab-attendance" class="tab-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Edit Student Attendance (%)</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openRecordModal()">+ Add Manual Record</button>
+                    </div>
+                    <div class="toolbar">
+                        <select id="adminAttSubjectFilter" class="form-control" onchange="renderAdminAttendanceTable()"></select>
+                        <input type="text" id="adminAttSearch" class="form-control" placeholder="Search student or USN..." oninput="renderAdminAttendanceTable()">
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>USN</th>
+                                    <th>Student Name</th>
+                                    <th>Subject</th>
+                                    <th>Attendance (%)</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminAttendanceBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: IA MARKS & ASSIGNMENTS (EDITABLE BY ADMIN) -->
+            <section id="tab-marks" class="tab-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Edit IA Marks &amp; Assignments</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openRecordModal()">+ Add Manual Record</button>
+                    </div>
+                    <div class="toolbar">
+                        <select id="adminMarksSubjectFilter" class="form-control" onchange="renderAdminMarksTable()"></select>
+                        <input type="text" id="adminMarksSearch" class="form-control" placeholder="Search student or USN..." oninput="renderAdminMarksTable()">
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>USN</th>
+                                    <th>Student Name</th>
+                                    <th>Subject</th>
+                                    <th>IA 1 (30)</th>
+                                    <th>IA 2 (30)</th>
+                                    <th>IA 3 (30)</th>
+                                    <th>Assign (10)</th>
+                                    <th>Avg (%)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminMarksBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: STUDENT MANAGEMENT -->
+            <section id="tab-students" class="tab-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Student Management</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openStudentModal()">+ Add Student</button>
+                    </div>
+                    <div class="toolbar">
+                        <input type="text" id="studentSearch" class="form-control" placeholder="Search by name or USN..." oninput="renderStudentsTable()">
+                        <select id="studentSemFilter" class="form-control" onchange="renderStudentsTable()">
+                            <option value="All">All Semesters</option>
+                            <option value="3">Semester 3</option>
+                            <option value="5">Semester 5</option>
+                        </select>
+                        <select id="studentSecFilter" class="form-control" onchange="renderStudentsTable()">
+                            <option value="All">All Sections</option>
+                            <option value="A">Section A</option>
+                            <option value="B">Section B</option>
+                            <option value="C">Section C</option>
+                        </select>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>USN</th>
+                                    <th>Name</th>
+                                    <th>Semester</th>
+                                    <th>Section</th>
+                                    <th>Overall Avg</th>
+                                    <th>Attendance</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: TEACHER MANAGEMENT -->
+            <section id="tab-teachers" class="tab-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Teacher Management</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openTeacherModal()">+ Add Teacher</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Email</th>
+                                    <th>Assigned Subjects</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teachersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: SUBJECT MANAGEMENT -->
+            <section id="tab-subjects" class="tab-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Subject Management</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openSubjectModal()">+ Add Subject</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Subject Name</th>
+                                    <th>Semester</th>
+                                    <th>Assigned Teacher</th>
+                                    <th>Class Avg</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjectsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- Student Modal -->
+<div id="studentModal" class="modal-backdrop">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="studentModalTitle">Add Student</h3>
+            <button class="modal-close" onclick="closeModal('studentModal')">✕</button>
+        </div>
+        <form id="studentForm">
+            <input type="hidden" id="editStudentId">
+            <div class="form-group">
+                <label class="form-label">USN</label>
+                <input type="text" id="stuUsn" class="form-control" placeholder="e.g. 24CS901" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="stuName" class="form-control" placeholder="Student full name" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Semester</label>
+                <select id="stuSem" class="form-control">
+                    <option value="3">Semester 3</option>
+                    <option value="5">Semester 5</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Section</label>
+                <select id="stuSec" class="form-control">
+                    <option value="A">Section A</option>
+                    <option value="B">Section B</option>
+                    <option value="C">Section C</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Save Student</button>
+        </form>
+    </div>
+</div>
+
+<!-- Teacher Modal -->
+<div id="teacherModal" class="modal-backdrop">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="teacherModalTitle">Add Teacher</h3>
+            <button class="modal-close" onclick="closeModal('teacherModal')">✕</button>
+        </div>
+        <form id="teacherForm">
+            <input type="hidden" id="editTeacherId">
+            <div class="form-group">
+                <label class="form-label">Teacher Name</label>
+                <input type="text" id="tchName" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Department</label>
+                <input type="text" id="tchDept" class="form-control" placeholder="e.g. CSE" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" id="tchEmail" class="form-control" placeholder="faculty@campus.edu" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Save Teacher</button>
+        </form>
+    </div>
+</div>
+
+<!-- Subject Modal -->
+<div id="subjectModal" class="modal-backdrop">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="subjectModalTitle">Add Subject</h3>
+            <button class="modal-close" onclick="closeModal('subjectModal')">✕</button>
+        </div>
+        <form id="subjectForm">
+            <input type="hidden" id="editSubjectId">
+            <div class="form-group">
+                <label class="form-label">Subject Code</label>
+                <input type="text" id="subCode" class="form-control" placeholder="e.g. 24CS308" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Subject Name</label>
+                <input type="text" id="subName" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Semester</label>
+                <select id="subSem" class="form-control">
+                    <option value="3">Semester 3</option>
+                    <option value="5">Semester 5</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Assign Teacher</label>
+                <select id="subTeacher" class="form-control"></select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Save Subject</button>
+        </form>
+    </div>
+</div>
+
+<!-- Manual Record Addition Modal -->
+<div id="recordModal" class="modal-backdrop">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Add / Update Manual Marks &amp; Attendance</h3>
+            <button class="modal-close" onclick="closeModal('recordModal')">✕</button>
+        </div>
+        <form id="recordForm">
+            <div class="form-group">
+                <label class="form-label">Student</label>
+                <select id="recStudent" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Subject</label>
+                <select id="recSubject" class="form-control" required></select>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
+                <div class="form-group">
+                    <label class="form-label">IA 1 (0–30)</label>
+                    <input type="number" id="recIa1" class="form-control" min="0" max="30" value="20" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">IA 2 (0–30)</label>
+                    <input type="number" id="recIa2" class="form-control" min="0" max="30" value="20" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">IA 3 (0–30)</label>
+                    <input type="number" id="recIa3" class="form-control" min="0" max="30" value="20" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Assignment (0–10)</label>
+                    <input type="number" id="recAssign" class="form-control" min="0" max="10" value="8" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Attendance (0–100%)</label>
+                <input type="number" id="recAtt" class="form-control" min="0" max="100" value="85" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Save Record</button>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="../js/theme.js"></script>
+<script src="../js/demo-data.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/admin.js"></script>
+</body>
+</html>

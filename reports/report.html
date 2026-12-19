@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Report | CIE Marks Analyzer</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar no-print" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-mark">CIE</div>
+            <div class="sidebar-title">
+                <h2>CIE Analyzer</h2>
+                <span>Performance Report</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a id="backToDashLink" class="nav-item" href="../student/dashboard.html">← Back to Dashboard</a>
+            <button class="nav-item active" onclick="window.print()">Print / Save PDF</button>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn btn-danger btn-sm" style="width: 100%;" onclick="CIEAuth.logout('../')">
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar no-print">
+            <div class="topbar-left">
+                <button class="menu-toggle-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+                <h1 class="page-heading">Student Academic Performance Report</h1>
+            </div>
+            <div class="topbar-right">
+                <button id="themeToggleBtn" class="btn btn-outline btn-sm" onclick="toggleTheme()">🌙 Dark Mode</button>
+                <button class="btn btn-primary btn-sm" onclick="window.print()">Print / Save as PDF</button>
+            </div>
+        </header>
+
+        <main class="content-body">
+            <!-- Student Selector (Visible for Admin & Teacher only) -->
+            <div id="reportSelectorBar" class="panel no-print" style="display: none;">
+                <div class="toolbar" style="margin-bottom: 0;">
+                    <label class="form-label" for="reportStudentSelect" style="margin-right: 0.5rem;">Select Student:</label>
+                    <select id="reportStudentSelect" class="form-control" onchange="renderReport()"></select>
+                </div>
+            </div>
+
+            <!-- Printable Report Header -->
+            <section class="panel">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <h2 style="font-size: 1.3rem; color: var(--navy-800);">Continuous Internal Evaluation (CIE) Report</h2>
+                        <p id="repStudentInfo" style="font-size: 0.92rem; color: var(--text-secondary); margin-top: 0.25rem;"></p>
+                    </div>
+                    <div style="text-align: right; font-size: 0.84rem; color: var(--text-muted);">
+                        <div>Generated on: <span id="repDate"></span></div>
+                        <div>III Semester Java Mini Project</div>
+                    </div>
+                </div>
+
+                <div class="kpi-grid" style="margin-bottom: 1rem;">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Overall Average</div>
+                        <div class="kpi-value" id="repOverallAvg">0%</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Total Marks</div>
+                        <div class="kpi-value" id="repTotalMarks">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Attendance</div>
+                        <div class="kpi-value" id="repAttendance">0%</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Assignment Average</div>
+                        <div class="kpi-value" id="repAssignAvg">0%</div>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 0.98rem; margin-bottom: 0.75rem;">Subject-Wise Marks &amp; Attendance</h3>
+                <div class="table-responsive" style="margin-bottom: 1.25rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>IA 1 (30)</th>
+                                <th>IA 2 (30)</th>
+                                <th>IA 3 (30)</th>
+                                <th>Assignment (10)</th>
+                                <th>Attendance</th>
+                                <th>Average (%)</th>
+                                <th>Remark</th>
+                            </tr>
+                        </thead>
+                        <tbody id="repTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="charts-grid" style="margin-bottom: 1rem;">
+                    <div class="chart-card">
+                        <h3>IA 1 vs IA 2 vs IA 3 Comparison</h3>
+                        <div class="chart-wrap"><canvas id="repIAChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Subject-Wise Performance (%)</h3>
+                        <div class="chart-wrap"><canvas id="repSubjChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div id="repSummaryBox" class="alert alert-success" style="margin-bottom: 0;"></div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script src="../js/theme.js"></script>
+<script src="../js/demo-data.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/reports.js"></script>
+</body>
+</html>

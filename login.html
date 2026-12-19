@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | CIE Marks Analyzer &amp; Student Performance Tracker</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="login-page">
+
+    <div class="login-topbar">
+        <button id="themeToggleBtn" class="btn btn-outline btn-sm" type="button" onclick="toggleTheme()">
+            🌙 Dark Mode
+        </button>
+    </div>
+
+    <div class="login-wrapper">
+        <!-- Left Info & Demo Credentials -->
+        <section class="login-info">
+            <div>
+                <div class="login-brand">
+                    <div class="brand-mark">CIE</div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 1rem;">Academic Portal</div>
+                        <div style="font-size: 0.78rem; color: #93c5fd;">III Semester Java Mini Project</div>
+                    </div>
+                </div>
+                <h1>CIE Marks Analyzer &amp; Student Performance Tracker</h1>
+                <p>
+                    Manage Continuous Internal Evaluation (IA 1, IA 2, IA 3), assignments, attendance,
+                    and academic performance analytics across Admin, Teacher, and Student roles.
+                </p>
+            </div>
+
+            <div class="demo-creds-box">
+                <h3>Demo Accounts (Click to Fill)</h3>
+                <div class="demo-cred-item">
+                    <div>
+                        <strong>Admin:</strong> <code>admin</code> / <code>admin123</code>
+                    </div>
+                    <button type="button" class="demo-fill-btn" onclick="fillDemo('admin', 'admin123')">Use Admin</button>
+                </div>
+                <div class="demo-cred-item">
+                    <div>
+                        <strong>Teacher:</strong> <code>teacher</code> / <code>teacher123</code>
+                    </div>
+                    <button type="button" class="demo-fill-btn" onclick="fillDemo('teacher', 'teacher123')">Use Teacher</button>
+                </div>
+                <div class="demo-cred-item">
+                    <div>
+                        <strong>Student:</strong> <code>student</code> / <code>student123</code>
+                    </div>
+                    <button type="button" class="demo-fill-btn" onclick="fillDemo('student', 'student123')">Use Student</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Login Form -->
+        <section class="login-form-panel">
+            <h2>Sign In</h2>
+            <p class="login-subtitle">Demonstration authentication — data is saved in your browser's LocalStorage.</p>
+
+            <div id="loginError" class="alert alert-error" style="display: none;"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter demo username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter demo password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+                    Sign In to Dashboard
+                </button>
+            </form>
+        </section>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        (function () {
+            const existing = window.CIEAuth.getSession();
+            if (existing && window.CIEAuth.DEMO_ACCOUNTS[existing.role]) {
+                window.location.replace(window.CIEAuth.DEMO_ACCOUNTS[existing.role].redirect);
+            }
+        })();
+
+        function fillDemo(user, pass) {
+            document.getElementById("username").value = user;
+            document.getElementById("password").value = pass;
+            document.getElementById("loginError").style.display = "none";
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+            const result = window.CIEAuth.login(username, password);
+            if (!result.ok) {
+                const errEl = document.getElementById("loginError");
+                errEl.textContent = result.error;
+                errEl.style.display = "block";
+                return;
+            }
+            window.location.href = result.redirect;
+        });
+    </script>
+</body>
+</html>

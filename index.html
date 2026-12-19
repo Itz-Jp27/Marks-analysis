@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIE Marks Analyzer &amp; Student Performance Tracker</title>
+    <script src="js/auth.js"></script>
+    <script>
+        (function () {
+            const session = window.CIEAuth.getSession();
+            if (session && window.CIEAuth.DEMO_ACCOUNTS[session.role]) {
+                window.location.replace(window.CIEAuth.DEMO_ACCOUNTS[session.role].redirect);
+            } else {
+                window.location.replace("login.html");
+            }
+        })();
+    </script>
+</head>
+<body>
+    <p style="font-family: system-ui, sans-serif; padding: 2rem;">
+        Redirecting to <a href="login.html">Login Page</a>...
+    </p>
+</body>
+</html>
